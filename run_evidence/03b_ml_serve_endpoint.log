@@ -1,0 +1,7 @@
+Creating endpoint voltwave-renewal-risk -> fevm_im_1_catalog.voltwave_gold.lease_renewal_risk v2
+endpoint state: EndpointStateReady.READY EndpointStateConfigUpdate.NOT_UPDATING
+=== LIVE ENDPOINT SMOKE TEST (voltwave-renewal-risk, model v2) for lease LS00000041 ===
+as-is risk (no smart tariff): 0.863
+what-if risk (smart EV tariff bundle): 0.362
+{"request_features": {"monthly_cost_gbp": 464.74, "term_months": 48.0, "tenure_days": 452.0, "sessions_90d": 20.0, "public_sessions_90d": 15.0, "public_share_90d": 0.75, "kwh_90d": 735.2, "public_spend_gbp_90d": 457.92, "off_peak_share_90d": 0.25, "app_opens_90d": 7.0, "competitor_checks_90d": 1.0, "complaints_90d": 3.0, "renewal_offer_views_90d": 1.0, "chats_90d": 1.0, "negative_chats_90d": 0.0, "off_street_parking": 0.0, "is_energy_customer": 0.0, "on_smart_ev_tariff": 0.0, "region": "London", "age_band": "35-44", "vehicle_model": "Kestrel SUV", "tariff_code": "none"}, "predictions": [0.8633840035368178, 0.36164503093438416]}
+

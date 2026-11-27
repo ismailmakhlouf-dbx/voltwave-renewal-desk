@@ -1,0 +1,44 @@
+Historical leases: 54,144  churn rate 0.298
+Out-of-time split at 2026-06-30: train=44,832 test=9,312
+
+
+[1;38;5;208mIf you are using MLflow Tracing, you can migrate your traces to Unity Catalog for unlimited storage, fine-grained access controls, and queryability from notebooks, SQL, and dashboards. [94mLearn more: https://docs.databricks.com/aws/en/mlflow3/genai/tracing/migrate-traces-to-uc[0m
+/local_disk0/.ephemeral_nfs/envs/pythonEnv-cde26f52-1ba5-48ed-af0c-82711aef1d31/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+🔗 View Logged Model at: https://fevm-fevm-im-1.cloud.databricks.com/ml/experiments/3133247256725038/models/m-41666f4a3f9f4e7983a565b5132a7869?o=7474655702777363
+Registered model 'fevm_im_1_catalog.voltwave_gold.lease_renewal_risk' already exists. Creating a new version of this model...
+
+
+Uploading artifacts:   0%|          | 0/11 [00:00<?, ?it/s]
+
+🔗 Created version '2' of model 'fevm_im_1_catalog.voltwave_gold.lease_renewal_risk': https://fevm-fevm-im-1.cloud.databricks.com/explore/data/models/fevm_im_1_catalog/voltwave_gold/lease_renewal_risk/version/2?o=7474655702777363
+
+
+🏃 View run hgb_out_of_time at: https://fevm-fevm-im-1.cloud.databricks.com/ml/experiments/3133247256725038/runs/1c326f7408d04388b5c4dee370fb8ff7
+🧪 View experiment at: https://fevm-fevm-im-1.cloud.databricks.com/ml/experiments/3133247256725038
+=== MODEL EVALUATION (out-of-time hold-out) ===
+test_auc                             0.8222
+test_pr_auc                          0.6749
+test_top_decile_lift                 2.6718
+test_churn_captured_top20pct         0.4625
+baseline_rule_auc                    0.6492
+baseline_rule_flag_rate              0.3528
+baseline_rule_precision              0.4770
+baseline_rule_recall                 0.5619
+test_base_churn_rate                 0.2995
+model_recall_at_rule_budget          0.6931
+model_precision_at_rule_budget       0.5884
+=== TOP FEATURES (permutation importance, AUC drop) ===
+tariff_code                0.0551
+competitor_checks_90d      0.0429
+public_share_90d           0.0310
+app_opens_90d              0.0200
+renewal_offer_views_90d    0.0169
+complaints_90d             0.0139
+monthly_cost_gbp           0.0109
+off_peak_share_90d         0.0101
+negative_chats_90d         0.0047
+public_spend_gbp_90d       0.0003
+=== REGISTERED fevm_im_1_catalog.voltwave_gold.lease_renewal_risk version 2 alias @champion (run 1c326f7408d04388b5c4dee370fb8ff7) ===
+{"model_name": "fevm_im_1_catalog.voltwave_gold.lease_renewal_risk", "version": 2, "run_id": "1c326f7408d04388b5c4dee370fb8ff7"}
+

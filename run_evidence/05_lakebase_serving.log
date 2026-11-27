@@ -1,0 +1,12 @@
+Downloading psycopg-binary (3.9MiB)
+ Downloaded psycopg-binary
+Installed 15 packages in 30ms
+app SP postgres role present: True
+OK: GRANT USAGE ON SCHEMA voltwave_serving TO "eef9652f-6b7a-4e72-a10d-9b2add00bd07"
+OK: GRANT SELECT ON ALL TABLES IN SCHEMA voltwave_serving TO "eef9652f-6b7a-4e72-a10d-9b2add00bd07"
+OK: ALTER DEFAULT PRIVILEGES IN SCHEMA voltwave_serving GRANT SELECT ON TABLES TO "eef9652f-6b7a-4e72-a10d-9b2add00bd07"
+OK: index renewal_desk_risk_idx (queue query)
+=== LAKEBASE voltwave_serving.renewal_desk === rows, with_ai_draft, avg_risk: (60751, 500, Decimal('0.331'))
+point lookups by lease_id (n=50, from laptop over internet): p50=22.1 ms  p95=35.3 ms
+renewal queue query (200 rows): 58.1 ms, rows=200
+postgres tables: [('voltwave_serving', 'renewal_desk')]

@@ -1,0 +1,45 @@
+
+### [1] SELECT 'bronze.crm_customers' t, count(*) n FROM fevm_im_1_catalog.voltwave_bronze.crm_customers UNION ALL
+t,n
+silver.customers,120000
+silver.leases,174144
+bronze.crm_customers,126259
+bronze.charging_sessions,3220355
+silver.charging_sessions,3210673
+silver.engagement_events,1786989
+silver.support_chats,31438
+gold.lease_features,174144
+gold.customer_360,120000
+gold.charging_daily,14545
+
+### [2] SELECT origin.flow_name AS flow, e.name AS expectation, e.passed_records, e.failed_records
+flow,expectation,passed_records,failed_records
+fevm_im_1_catalog.voltwave_silver.charging_sessions,valid_kwh,3210673,9682
+fevm_im_1_catalog.voltwave_silver.charging_sessions,valid_type,3220355,0
+fevm_im_1_catalog.voltwave_silver.customers,valid_customer_id,120000,300
+fevm_im_1_catalog.voltwave_silver.customers,valid_email,120300,0
+fevm_im_1_catalog.voltwave_silver.customers,valid_phone,120300,0
+fevm_im_1_catalog.voltwave_silver.energy_accounts,has_customer,65280,0
+fevm_im_1_catalog.voltwave_silver.engagement_events,has_customer,1786989,0
+fevm_im_1_catalog.voltwave_silver.leases,outcome_on_ended,174144,0
+fevm_im_1_catalog.voltwave_silver.leases,valid_dates,174144,0
+fevm_im_1_catalog.voltwave_silver.leases,valid_status,174144,0
+
+### [3] SELECT sentiment, complaint_reason, count(*) n FROM fevm_im_1_catalog.voltwave_silver.support_chats GROUP BY ALL ORDER BY n DESC
+sentiment,complaint_reason,n
+neutral,,11615
+positive,,7705
+negative,public_charging_cost,4850
+negative,renewal_price,2428
+negative,home_charger_fault,2425
+negative,billing_error,2415
+
+### [4] SELECT status, count(*) leases, round(avg(label_churned),3) churn_rate, round(avg(public_share_90d),3) avg_public_share,
+status,leases,churn_rate,avg_public_share,avg_app_opens
+ended,54144,0.298,0.342,8.8
+active,120000,,0.342,8.7
+
+### [5] SELECT on_smart_ev_tariff, round(avg(label_churned),3) churn_rate, count(*) n FROM fevm_im_1_catalog.voltwave_gold.lease_features WHERE stat
+on_smart_ev_tariff,churn_rate,n
+false,0.406,35332
+true,0.095,18812

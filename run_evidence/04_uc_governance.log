@@ -1,0 +1,79 @@
+
+### [1] ALTER SCHEMA fevm_im_1_catalog.voltwave_landing SET TAGS ('business_domain' = 'Sales', 'vw_solution' = 'renewal_desk', 'layer' = 'bronze', '
+OK
+
+### [2] ALTER SCHEMA fevm_im_1_catalog.voltwave_bronze SET TAGS ('business_domain' = 'Sales', 'vw_solution' = 'renewal_desk', 'layer' = 'bronze', 'd
+OK
+
+### [3] ALTER SCHEMA fevm_im_1_catalog.voltwave_silver SET TAGS ('business_domain' = 'Sales', 'vw_solution' = 'renewal_desk', 'layer' = 'silver', 'd
+OK
+
+### [4] ALTER SCHEMA fevm_im_1_catalog.voltwave_gold SET TAGS ('business_domain' = 'Sales', 'vw_solution' = 'renewal_desk', 'layer' = 'gold', 'data'
+OK
+
+### [5] ALTER MATERIALIZED VIEW fevm_im_1_catalog.voltwave_silver.customers ALTER COLUMN email SET TAGS ('classification' = 'restricted', 'pii_type'
+OK
+
+### [6] ALTER MATERIALIZED VIEW fevm_im_1_catalog.voltwave_silver.customers ALTER COLUMN phone_e164 SET TAGS ('classification' = 'restricted', 'pii_
+OK
+
+### [7] ALTER MATERIALIZED VIEW fevm_im_1_catalog.voltwave_silver.customers ALTER COLUMN first_name SET TAGS ('classification' = 'restricted', 'pii_
+OK
+
+### [8] ALTER MATERIALIZED VIEW fevm_im_1_catalog.voltwave_silver.customers ALTER COLUMN last_name SET TAGS ('classification' = 'restricted', 'pii_t
+OK
+
+### [9] CREATE OR REPLACE FUNCTION fevm_im_1_catalog.voltwave_gold.mask_contact(v STRING)
+OK
+
+### [10] CREATE OR REPLACE VIEW fevm_im_1_catalog.voltwave_gold.v_retention_contacts
+OK
+
+### [11] ALTER TABLE fevm_im_1_catalog.voltwave_gold.renewal_risk_scores SET TAGS ('certified' = 'true', 'owner_team' = 'customer_data');
+OK
+
+### [12] ALTER TABLE fevm_im_1_catalog.voltwave_gold.renewal_desk SET TAGS ('certified' = 'true', 'serving' = 'lakebase');
+OK
+
+### [13] ALTER TABLE fevm_im_1_catalog.voltwave_gold.retention_offers SET TAGS ('genai' = 'ai_query', 'human_in_the_loop' = 'true');
+OK
+
+### [14] SELECT lease_id, first_name, email, phone, risk_band FROM fevm_im_1_catalog.voltwave_gold.v_retention_contacts ORDER BY lease_id LIMIT 5;
+lease_id,first_name,email,phone,risk_band
+LS00000041,Theo,th***mple,+4***7723,critical
+LS00000071,Harry,ha***mple,+4***0860,critical
+LS00000081,Freya,fr***mple,+4***6303,high
+LS00000151,Zara,za***mple,+4***1192,critical
+LS00000161,Amelia,am***mple,+4***9158,critical
+
+### [15] SELECT schema_name, tag_name, tag_value FROM fevm_im_1_catalog.information_schema.schema_tags WHERE schema_name LIKE 'voltwave%' ORDER BY 1,
+schema_name,tag_name,tag_value
+voltwave_bronze,business_domain,Sales
+voltwave_bronze,data,synthetic
+voltwave_bronze,layer,bronze
+voltwave_bronze,vw_solution,renewal_desk
+voltwave_gold,business_domain,Sales
+voltwave_gold,certified,true
+voltwave_gold,data,synthetic
+voltwave_gold,layer,gold
+voltwave_gold,vw_solution,renewal_desk
+voltwave_landing,business_domain,Sales
+voltwave_landing,data,synthetic
+voltwave_landing,layer,bronze
+voltwave_landing,vw_solution,renewal_desk
+voltwave_landing,zone,landing
+voltwave_silver,business_domain,Sales
+voltwave_silver,data,synthetic
+voltwave_silver,layer,silver
+voltwave_silver,vw_solution,renewal_desk
+
+### [16] SELECT table_name, column_name, tag_name, tag_value FROM fevm_im_1_catalog.information_schema.column_tags WHERE schema_name = 'voltwave_silv
+table_name,column_name,tag_name,tag_value
+customers,email,classification,restricted
+customers,email,pii_type,email
+customers,first_name,pii_type,name
+customers,first_name,classification,restricted
+customers,last_name,classification,restricted
+customers,last_name,pii_type,name
+customers,phone_e164,classification,restricted
+customers,phone_e164,pii_type,phone

@@ -1,0 +1,18 @@
+resources:
+  jobs:
+    voltwave_generate_raw:
+      name: voltwave_01_generate_raw_data
+      description: Lands synthetic raw extracts from 6 source systems into the UC volume (initial or incremental batch).
+      parameters:
+        - name: batch
+          default: initial
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: generate_raw
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/00_generate/generate_raw_data.py
+            parameters: ["--catalog", "${var.catalog}", "--batch", "{{job.parameters.batch}}"]

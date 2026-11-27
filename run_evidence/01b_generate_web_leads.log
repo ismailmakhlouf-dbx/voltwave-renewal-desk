@@ -1,0 +1,6 @@
+Run URL: https://fevm-fevm-im-1.cloud.databricks.com/jobs/261121910696401/runs/872810659382454?o=7474655702777363
+
+2026-11-27 16:23:36 "[dev ismail_makhlouf] voltwave_01_generate_raw_data" RUNNING
+2026-11-27 16:24:08 "[dev ismail_makhlouf] voltwave_01_generate_raw_data" TERMINATED SUCCESS
+Generating Voltwave synthetic data as of 2026-11-27 into /Volumes/fevm_im_1_catalog/voltwave_landing/raw (batch=leads)
+web leads written: 77,717 (matchable to a customer: 62,717; new prospects: 15,000)

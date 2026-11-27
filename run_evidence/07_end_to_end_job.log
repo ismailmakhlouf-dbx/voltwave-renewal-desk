@@ -1,0 +1,26 @@
+Run URL: https://fevm-fevm-im-1.cloud.databricks.com/jobs/654862022549605/runs/759086487176226?o=7474655702777363
+
+2026-11-27 16:45:40 "[dev ismail_makhlouf] voltwave_00_end_to_end_daily" RUNNING
+2026-11-27 16:53:41 "[dev ismail_makhlouf] voltwave_00_end_to_end_daily" TERMINATED SUCCESS
+Output:
+=======
+Task land_new_telemetry:
+Generating Voltwave synthetic data as of 2026-11-27 into /Volumes/fevm_im_1_catalog/voltwave_landing/raw (batch=incremental)
+incremental telemetry rows written: 20000
+
+=======
+Task refresh_lakebase:
+synced table: fevm_im_1_catalog.voltwave_serving.renewal_desk pipeline: 24bc7086-861f-4bb0-b418-cb118738f3ac
+16:52:47 CREATED
+16:53:07 INITIALIZING
+16:53:27 COMPLETED
+
+
+=== RUN SUMMARY (jobs get-run) ===
+run_id 759086487176226 state SUCCESS start 16:45:40 end 16:53:30 UTC
+  lakeflow_pipeline    SUCCESS  16:46:28 -> 16:47:50  deps=['land_new_telemetry']
+  refresh_lakebase     SUCCESS  16:52:23 -> 16:53:30  deps=['ml_score_genai']
+  land_new_telemetry   SUCCESS  16:45:40 -> 16:46:27  deps=[]
+  ml_score_genai       SUCCESS  16:47:51 -> 16:52:23  deps=['lakeflow_pipeline']
+sessions,latest_day
+3230603,2026-11-27

@@ -1,0 +1,10 @@
+command: ["streamlit", "run", "app.py"]
+env:
+  - name: SERVING_ENDPOINT
+    valueFrom: serving-endpoint
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: SYNC_SCHEMA
+    value: voltwave_serving
+  - name: LAKEBASE_ENDPOINT
+    value: projects/voltwave-renewals/branches/production/endpoints/primary

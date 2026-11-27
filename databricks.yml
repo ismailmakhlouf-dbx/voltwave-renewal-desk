@@ -1,0 +1,24 @@
+# Voltwave Energy & EV Leasing - Renewal Desk (synthetic FE Bar build)
+bundle:
+  name: voltwave_renewals
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds all Voltwave schemas
+    default: fevm_im_1_catalog
+  warehouse_id:
+    description: SQL warehouse for Genie, AI functions and the app
+    default: 2ca20f0457dab6ab
+  llm_endpoint:
+    description: Foundation Model API endpoint used for Gen AI retention offers
+    default: databricks-claude-haiku-4-5
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://fevm-fevm-im-1.cloud.databricks.com

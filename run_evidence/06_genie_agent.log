@@ -1,0 +1,62 @@
+Downloading databricks-sdk (1.3MiB)
+ Downloaded databricks-sdk
+Installed 13 packages in 30ms
+Created Genie Agent 01f1ea7f348c1f05937474d927947900
+URL: https://fevm-fevm-im-1.cloud.databricks.com/genie/rooms/01f1ea7f348c1f05937474d927947900
+
+=== GENIE CONVERSATION API - BENCHMARK QUESTIONS ===
+
+Q: Which regions have the most high-risk leases ending in the next 90 days?
+   status=COMPLETED (18s)
+   SQL: WITH `region_counts` AS ( SELECT `region`, COUNT(*) AS `high_risk_leases` FROM `fevm_im_1_catalog`.`voltwave_gold`.`renewal_risk_scores` WHERE `risk_band` IN ('high', 'critical') AND `days_to_lease_end` BETWEEN 0 AND 90 AND `region` IS NOT NULL GROUP BY `region` ), `ranked_regions` AS ( SELECT `region`, `high_risk_leases`, RANK() OVER (ORDER BY `high_risk_leases` DESC) AS `region_rank` FROM `region_counts` WHERE `high_risk_leases` IS NOT NULL ) SELECT `region`, `high_risk_leases` FROM `ranked_regions` ORDER BY `high_risk_leases` DESC, `region` ASC
+   RESULT: ['region', 'high_risk_leases']
+           ['Scotland', '391']
+           ['London', '385']
+           ['Yorkshire', '383']
+           ['North West', '369']
+           ['South East', '363']
+           ['Wales', '355']
+           ['North East', '351']
+           ['South West', '348']
+   A: All **9 regions** in the results have high-risk leases ending in the next 90 days; the highest counts are led by **Scotland** and **London**.
+
+Some of the top values are:
+- **Scotland**: **391** high-risk leases
+- **London**: **385**
+- **Yorkshire**: **383**
+- **North West**: **369**
+- **South East**: **363**
+
+The spread is fairly tight, ranging from **340** in **Midlands** to **391** in **Scotland**, so no single region is dramatically ahead.
+
+Q: What share of at-risk lessees are not on the smart EV tariff?
+   status=COMPLETED (12s)
+   SQL: SELECT try_divide(100.0 * SUM(CASE WHEN `on_smart_ev_tariff` = false THEN 1 ELSE 0 END),COUNT(*)) AS `share_at_risk_not_on_smart_ev_tariff_pct` FROM `fevm_im_1_catalog`.`voltwave_gold`.`renewal_risk_scores` WHERE `risk_band` IN ('high', 'critical') AND `risk_band` IS NOT NULL AND `on_smart_ev_tariff` IS NOT NULL
+   RESULT: ['share_at_risk_not_on_smart_ev_tariff_pct']
+           ['97.10279533810708']
+   A: **97.10%** of at-risk lessees are **not** on the smart EV tariff. In this result, the share of at-risk lessees not on the smart EV tariff is 97.10279533810708%, which means nearly all at-risk lessees in the counted group are off the smart EV tariff.
+
+Q: Average public charging spend for churned vs renewed historical leases
+   status=COMPLETED (12s)
+   SQL: SELECT CASE WHEN `label_churned` = 1 THEN 'churned' WHEN `label_churned` = 0 THEN 'renewed' END AS `lease_outcome`, AVG(`public_spend_gbp_90d`) AS `avg_public_spend_gbp_90d`, COUNT(*) AS `leases` FROM `fevm_im_1_catalog`.`voltwave_gold`.`lease_features` WHERE `status` = 'ended' AND `label_churned` IS NOT NULL AND `public_spend_gbp_90d` IS NOT NULL GROUP BY `label_churned` ORDER BY `label_churned` DESC;
+   RESULT: ['lease_outcome', 'avg_public_spend_gbp_90d', 'leases']
+           ['churned', '258.1121375418576', '16126']
+           ['renewed', '156.45868141406766', '38018']
+   A: Historically ended leases that **churned** had a higher average public charging spend over the last 90 days than those that **renewed**: **£258.11** vs **£156.46**. This is based on **16,126 churned leases** and **38,018 renewed leases**, suggesting higher public charging spend was associated with non-renewal in this dataset.
+
+Q: How much annual lease revenue is at risk from high and critical leases ending in the next 180 days?
+   status=COMPLETED (13s)
+   SQL: SELECT SUM(`monthly_cost_gbp` * 12) AS `annual_lease_revenue_at_risk_gbp`, COUNT(*) AS `high_critical_leases` FROM `fevm_im_1_catalog`.`voltwave_gold`.`renewal_risk_scores` WHERE `days_to_lease_end` BETWEEN 0 AND 180 AND `risk_band` IN ('high', 'critical')
+   RESULT: ['annual_lease_revenue_at_risk_gbp', 'high_critical_leases']
+           ['3.8629199760000005E7', '6569']
+   A: Annual lease revenue at risk from **high** and **critical** leases ending in the next 180 days is **GBP 38,629,199.76** across **6,569 leases**. In this result, the at-risk amount is concentrated in those **6,569 high/critical leases** scheduled to end within 180 days.
+
+Q: What are the most common complaint reasons among customers with a negative support chat?
+   status=COMPLETED (13s)
+   SQL: WITH complaint_counts AS ( SELECT `last_complaint_reason`, COUNT(*) AS `customer_count` FROM `fevm_im_1_catalog`.`voltwave_gold`.`customer_360` WHERE `negative_chats_90d` > 0 AND `last_complaint_reason` IS NOT NULL GROUP BY `last_complaint_reason` ), ranked_reasons AS ( SELECT `last_complaint_reason`, `customer_count`, RANK() OVER (ORDER BY `customer_count` DESC) AS `reason_rank` FROM complaint_counts ) SELECT `last_complaint_reason`, `customer_count`, `reason_rank` FROM ranked_reasons ORDER BY `reason_rank` ASC, `last_complaint_reason` ASC
+   RESULT: ['last_complaint_reason', 'customer_count', 'reason_rank']
+           ['public_charging_cost', '3437', '1']
+           ['home_charger_fault', '1717', '2']
+           ['renewal_price', '1713', '3']
+           ['billing_error', '1680', '4']
+   A: Among customers with at least one negative support chat, the most common complaint reason is **public_charging_cost** with **3,437** customers. The full result shows 4 complaint reasons, and counts drop sharply after the top issue: **home_charger_fault** (**1,717**), **renewal_price** (**1,713**), and **billing_error** (**1,680**); **public_charging_cost** stands out as roughly double the next most common reason.

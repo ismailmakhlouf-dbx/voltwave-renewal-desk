@@ -1,0 +1,13 @@
+.databricks/
+__pycache__/
+*.pyc
+.ai/scratchpad.md
+.DS_Store
+.venv/
+# local AI-assistant scaffolding (not part of the build)
+.ai/
+.cursorrules
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.vscode/

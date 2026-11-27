@@ -1,0 +1,47 @@
+Downloading artifacts:   0%|          | 0/11 [00:00<?, ?it/s]
+
+Scored 120,000 active leases with model v2
+           leases  avg_score
+risk_band                   
+critical    14911      0.799
+high        18466      0.594
+low         50961      0.113
+medium      35662      0.364
+Gen AI drafted 500 retention messages with databricks-claude-haiku-4-5. Samples:
+--- LS00804001 risk=0.9596 action=service_recovery_call
+Dear Valued Customer,
+
+Your Kestrel SUV lease renews in 163 days. We've noticed you're primarily using public charging, which costs considerably more than our Smart EV tariff—you've spent £652 in just 90 days.
+
+We'd like to discuss how switching to our Smart EV tariff could significantly reduce your charging costs and improve your overall experience with us.
+
+Our team will ring you shortly to explore this.
+
+Warm regards,
+The Voltwave Renewals Team
+
+--- LS00408251 risk=0.9508 action=service_recovery_call
+Dear Valued Customer,
+
+Your Kestrel SUV lease renews in 169 days. We've noticed you're primarily using public charging, which costs considerably more than our Smart EV tariff—you could save significantly by switching.
+
+We'd genuinely like to discuss how we can make your next lease even better value. Our team will ring you shortly to explore options tailored to your charging habits.
+
+Thank you for choosing Voltwave.
+
+The Voltwave Renewals Team
+
+--- LS00229981 risk=0.949 action=service_recovery_call
+Dear Valued Customer,
+
+Your Nova Coupe lease concludes in 109 days. We've noticed you're charging primarily at public points—costing roughly £198 over three months.
+
+Switching to our Smart EV Tariff could significantly reduce these expenses whilst keeping your lease costs competitive. Our specialist team would like to discuss tailored options that work better for your needs.
+
+We'd love the chance to support you further.
+
+Best regards,
+The Voltwave Renewals Team
+
+renewal_desk rows: 60751
+
