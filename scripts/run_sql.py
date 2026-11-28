@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run a '-- @@'-separated SQL file on the SQL warehouse via the Databricks CLI and print every
-statement with its result (used to capture readable run evidence into run_evidence/*.log)."""
+statement with its result (used to capture readable run evidence into evidence/*.log)."""
 import os
 import subprocess
 import sys

@@ -1,3 +1,4 @@
+### Task train_register
 Historical leases: 54,144  churn rate 0.298
 Out-of-time split at 2026-06-30: train=44,832 test=9,312
 
@@ -42,3 +43,58 @@ public_spend_gbp_90d       0.0003
 === REGISTERED fevm_im_1_catalog.voltwave_gold.lease_renewal_risk version 2 alias @champion (run 1c326f7408d04388b5c4dee370fb8ff7) ===
 {"model_name": "fevm_im_1_catalog.voltwave_gold.lease_renewal_risk", "version": 2, "run_id": "1c326f7408d04388b5c4dee370fb8ff7"}
 
+### Task serve_endpoint
+Creating endpoint voltwave-renewal-risk -> fevm_im_1_catalog.voltwave_gold.lease_renewal_risk v2
+endpoint state: EndpointStateReady.READY EndpointStateConfigUpdate.NOT_UPDATING
+=== LIVE ENDPOINT SMOKE TEST (voltwave-renewal-risk, model v2) for lease LS00000041 ===
+as-is risk (no smart tariff): 0.863
+what-if risk (smart EV tariff bundle): 0.362
+{"request_features": {"monthly_cost_gbp": 464.74, "term_months": 48.0, "tenure_days": 452.0, "sessions_90d": 20.0, "public_sessions_90d": 15.0, "public_share_90d": 0.75, "kwh_90d": 735.2, "public_spend_gbp_90d": 457.92, "off_peak_share_90d": 0.25, "app_opens_90d": 7.0, "competitor_checks_90d": 1.0, "complaints_90d": 3.0, "renewal_offer_views_90d": 1.0, "chats_90d": 1.0, "negative_chats_90d": 0.0, "off_street_parking": 0.0, "is_energy_customer": 0.0, "on_smart_ev_tariff": 0.0, "region": "London", "age_band": "35-44", "vehicle_model": "Kestrel SUV", "tariff_code": "none"}, "predictions": [0.8633840035368178, 0.36164503093438416]}
+
+### Task score_and_genai_offers
+Downloading artifacts:   0%|          | 0/11 [00:00<?, ?it/s]
+
+Scored 120,000 active leases with model v2
+           leases  avg_score
+risk_band                   
+critical    14911      0.799
+high        18466      0.594
+low         50961      0.113
+medium      35662      0.364
+Gen AI drafted 500 retention messages with databricks-claude-haiku-4-5. Samples:
+--- LS00804001 risk=0.9596 action=service_recovery_call
+Dear Valued Customer,
+
+Your Kestrel SUV lease renews in 163 days. We've noticed you're primarily using public charging, which costs considerably more than our Smart EV tariff—you've spent £652 in just 90 days.
+
+We'd like to discuss how switching to our Smart EV tariff could significantly reduce your charging costs and improve your overall experience with us.
+
+Our team will ring you shortly to explore this.
+
+Warm regards,
+The Voltwave Renewals Team
+
+--- LS00408251 risk=0.9508 action=service_recovery_call
+Dear Valued Customer,
+
+Your Kestrel SUV lease renews in 169 days. We've noticed you're primarily using public charging, which costs considerably more than our Smart EV tariff—you could save significantly by switching.
+
+We'd genuinely like to discuss how we can make your next lease even better value. Our team will ring you shortly to explore options tailored to your charging habits.
+
+Thank you for choosing Voltwave.
+
+The Voltwave Renewals Team
+
+--- LS00229981 risk=0.949 action=service_recovery_call
+Dear Valued Customer,
+
+Your Nova Coupe lease concludes in 109 days. We've noticed you're charging primarily at public points—costing roughly £198 over three months.
+
+Switching to our Smart EV Tariff could significantly reduce these expenses whilst keeping your lease costs competitive. Our specialist team would like to discuss tailored options that work better for your needs.
+
+We'd love the chance to support you further.
+
+Best regards,
+The Voltwave Renewals Team
+
+renewal_desk rows: 60751

@@ -52,3 +52,23 @@ SELECT lease_id, first_name, email, phone, risk_band FROM fevm_im_1_catalog.volt
 SELECT schema_name, tag_name, tag_value FROM fevm_im_1_catalog.information_schema.schema_tags WHERE schema_name LIKE 'voltwave%' ORDER BY 1, 2;
 -- @@
 SELECT table_name, column_name, tag_name, tag_value FROM fevm_im_1_catalog.information_schema.column_tags WHERE schema_name = 'voltwave_silver' ORDER BY 1, 2;
+-- @@
+-- 8. Least-privilege grants for the Renewal Desk app service principal (run after the app exists; replace the id with your app's SP).
+--    The app's Genie tab runs as this principal, so it may READ gold only (no bronze/silver, no PII view).
+GRANT USE CATALOG ON CATALOG fevm_im_1_catalog TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+-- @@
+GRANT USE SCHEMA ON SCHEMA fevm_im_1_catalog.voltwave_gold TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+-- @@
+GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.renewal_risk_scores TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+-- @@
+GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.retention_offers TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+-- @@
+GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.lease_features TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+-- @@
+GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.customer_360 TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+-- @@
+GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.charging_daily TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+-- @@
+SHOW GRANTS `eef9652f-6b7a-4e72-a10d-9b2add00bd07` ON SCHEMA fevm_im_1_catalog.voltwave_gold;
+-- @@
+SHOW GRANTS `eef9652f-6b7a-4e72-a10d-9b2add00bd07` ON TABLE fevm_im_1_catalog.voltwave_gold.renewal_risk_scores;

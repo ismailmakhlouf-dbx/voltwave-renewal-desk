@@ -1,3 +1,4 @@
+### Governance: tags, PII classification, masking, governed view
 
 ### [1] ALTER SCHEMA fevm_im_1_catalog.voltwave_landing SET TAGS ('business_domain' = 'Sales', 'vw_solution' = 'renewal_desk', 'layer' = 'bronze', '
 OK
@@ -77,3 +78,36 @@ customers,last_name,classification,restricted
 customers,last_name,pii_type,name
 customers,phone_e164,classification,restricted
 customers,phone_e164,pii_type,phone
+
+### Least-privilege grants to the app service principal
+
+### [1] GRANT USE CATALOG ON CATALOG fevm_im_1_catalog TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+OK
+
+### [2] GRANT USE SCHEMA ON SCHEMA fevm_im_1_catalog.voltwave_gold TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+OK
+
+### [3] GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.renewal_risk_scores TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+OK
+
+### [4] GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.retention_offers TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+OK
+
+### [5] GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.lease_features TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+OK
+
+### [6] GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.customer_360 TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+OK
+
+### [7] GRANT SELECT ON TABLE fevm_im_1_catalog.voltwave_gold.charging_daily TO `eef9652f-6b7a-4e72-a10d-9b2add00bd07`;
+OK
+
+### [8] SHOW GRANTS `eef9652f-6b7a-4e72-a10d-9b2add00bd07` ON SCHEMA fevm_im_1_catalog.voltwave_gold;
+Principal,ActionType,ObjectType,ObjectKey
+eef9652f-6b7a-4e72-a10d-9b2add00bd07,USE SCHEMA,SCHEMA,fevm_im_1_catalog.voltwave_gold
+account users,READ METADATA,METASTORE,metastore_aws_eu_central_1
+
+### [9] SHOW GRANTS `eef9652f-6b7a-4e72-a10d-9b2add00bd07` ON TABLE fevm_im_1_catalog.voltwave_gold.renewal_risk_scores;
+Principal,ActionType,ObjectType,ObjectKey
+eef9652f-6b7a-4e72-a10d-9b2add00bd07,SELECT,TABLE,fevm_im_1_catalog.voltwave_gold.renewal_risk_scores
+account users,READ METADATA,METASTORE,metastore_aws_eu_central_1

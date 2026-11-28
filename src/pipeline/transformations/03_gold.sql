@@ -68,3 +68,24 @@ LEFT JOIN voltwave_silver.energy_accounts ea ON ea.customer_id = l.customer_id
 LEFT JOIN chg  ON chg.lease_id = l.lease_id
 LEFT JOIN eng  ON eng.lease_id = l.lease_id
 LEFT JOIN chat ON chat.lease_id = l.lease_id;
+
+-- Gold: customer 360 for analysts and Genie (current active lease + energy relationship + behaviour).
+CREATE OR REFRESH MATERIALIZED VIEW voltwave_gold.customer_360
+COMMENT 'One row per customer with their active lease, energy relationship and last-90-day behaviour (synthetic).'
+TBLPROPERTIES ('quality' = 'gold')
+AS SELECT customer_id, lease_id AS active_lease_id, region, age_band, off_street_parking, marketing_consent,
+          tenure_days, vehicle_model, monthly_cost_gbp, end_date AS lease_end_date, days_to_lease_end,
+          is_energy_customer, on_smart_ev_tariff, tariff_code,
+          sessions_90d, public_share_90d, public_spend_gbp_90d, app_opens_90d,
+          competitor_checks_90d, complaints_90d, negative_chats_90d, last_complaint_reason
+   FROM voltwave_gold.lease_features WHERE status = 'active';
+
+-- Gold: daily charging KPIs by region and charge type (for Genie and the app trend chart).
+CREATE OR REFRESH MATERIALIZED VIEW voltwave_gold.charging_daily
+COMMENT 'Daily charging sessions, kWh and spend by region and charge_type (synthetic).'
+TBLPROPERTIES ('quality' = 'gold')
+AS SELECT s.session_date, c.region, s.charge_type,
+          count(*) AS sessions, round(sum(s.kwh), 1) AS kwh, round(sum(s.cost_gbp), 2) AS spend_gbp,
+          round(avg(CASE WHEN s.off_peak THEN 1.0 ELSE 0.0 END), 3) AS off_peak_share
+   FROM voltwave_silver.charging_sessions s JOIN voltwave_silver.customers c USING (customer_id)
+   GROUP BY ALL;

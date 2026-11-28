@@ -2,7 +2,7 @@
 """
 Create/update the 'Voltwave Renewals' Genie Agent over the governed gold tables, then ask it the
 benchmark questions through the Conversation API and print question -> SQL -> answer rows
-(committed as run_evidence/06_genie_agent.log).
+(committed as evidence/06_genie_agent.log).
 
 Usage: python3 src/genie/genie_agent.py [--profile fevm-im-1]
 """

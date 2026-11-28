@@ -1,20 +1,15 @@
-"""
-Voltwave Renewal Desk - Databricks App (Streamlit).
-
-Surface for the retention team. ALL DATA IS SYNTHETIC.
-  - Renewal queue:   read from Lakebase (Postgres) synced table voltwave.renewal_desk  (operational serving)
-  - Customer view:   risk, reasons, Gen AI drafted message, live what-if re-score via Model Serving
-  - Decisions:       agent approves / edits / rejects -> written to Lakebase app.offer_decisions (OLTP write-back)
-  - Ask Genie:       natural-language questions over the governed gold tables (Genie Agent)
-"""
+"""Voltwave Renewal Desk (Streamlit Databricks App). ALL DATA IS SYNTHETIC.
+Queue + customer view read Lakebase; what-if calls Model Serving; decisions write back to Lakebase;
+Ask Genie queries the governed gold tables. Runs as the app service principal."""
 import os
 import time
 import uuid
 
 import pandas as pd
-import psycopg
 import streamlit as st
 from databricks.sdk import WorkspaceClient
+
+from lakebase import pg, q
 
 st.set_page_config(page_title="Voltwave Renewal Desk", page_icon="⚡", layout="wide")
 w = WorkspaceClient()
@@ -27,34 +22,6 @@ FEATURES = ["monthly_cost_gbp", "term_months", "tenure_days", "sessions_90d", "p
             "competitor_checks_90d", "complaints_90d", "renewal_offer_views_90d", "chats_90d", "negative_chats_90d",
             "off_street_parking", "is_energy_customer", "on_smart_ev_tariff",
             "region", "age_band", "vehicle_model", "tariff_code"]
-NBA_LABEL = {"service_recovery_call": "Service recovery call", "smart_ev_tariff_bundle": "Smart EV tariff bundle",
-             "public_charging_credit": "Public charging credit", "loyalty_price_match": "Loyalty price match",
-             "standard_renewal_offer": "Standard renewal offer"}
-
-
-# ------------------------------------------------------------------ Lakebase connection (OAuth token, refreshed)
-@st.cache_resource(ttl=2400)
-def pg():
-    ep = os.environ.get("LAKEBASE_ENDPOINT", "projects/voltwave-renewals/branches/production/endpoints/primary")
-    token = w.postgres.generate_database_credential(endpoint=ep).token
-    host = os.environ.get("PGHOST") or w.postgres.get_endpoint(name=ep).status.hosts.host
-    conn = psycopg.connect(host=host, port=int(os.environ.get("PGPORT", "5432")),
-                           dbname=os.environ.get("PGDATABASE", "databricks_postgres"), user=os.environ.get("PGUSER") or w.current_user.me().user_name, password=token,
-                           sslmode="require", autocommit=True)
-    with conn.cursor() as cur:  # app-owned OLTP schema (created by the app service principal)
-        cur.execute("CREATE SCHEMA IF NOT EXISTS app")
-        cur.execute("""CREATE TABLE IF NOT EXISTS app.offer_decisions (
-            decision_id UUID PRIMARY KEY, lease_id TEXT NOT NULL, decision TEXT NOT NULL,
-            final_message TEXT, risk_score DOUBLE PRECISION, what_if_score DOUBLE PRECISION,
-            next_best_action TEXT, agent TEXT, decided_at TIMESTAMPTZ DEFAULT now())""")
-    return conn
-
-
-def q(sql, params=None):
-    with pg().cursor() as cur:
-        cur.execute(sql, params or ())
-        cols = [c.name for c in cur.description]
-        return pd.DataFrame(cur.fetchall(), columns=cols)
 
 
 def score(records):
@@ -67,7 +34,7 @@ st.caption("Synthetic demo · Lakeflow → Unity Catalog → ML + Gen AI → Lak
 
 tab_q, tab_c, tab_d, tab_g = st.tabs(["Renewal queue", "Customer & offer", "Decisions log", "Ask Genie"])
 
-# ------------------------------------------------------------------ 1. queue
+# --- 1. queue
 with tab_q:
     kpi = q(f"""SELECT count(*) FILTER (WHERE days_to_lease_end <= 180) AS ending_180,
                        count(*) FILTER (WHERE days_to_lease_end <= 180 AND risk_band IN ('high','critical')) AS at_risk_180,
@@ -96,7 +63,7 @@ with tab_q:
     st.dataframe(queue, use_container_width=True, hide_index=True)
     st.caption(f"Served from Lakebase (Postgres) · {len(queue)} rows · source table voltwave_gold.renewal_desk")
 
-# ------------------------------------------------------------------ 2. customer
+# --- 2. customer
 with tab_c:
     default_ids = q(f"""SELECT lease_id FROM {SYNC_SCHEMA}.renewal_desk WHERE draft_message IS NOT NULL
                         ORDER BY risk_score DESC LIMIT 50""").lease_id.tolist()
@@ -108,7 +75,7 @@ with tab_c:
         st.metric("Renewal risk (P not renewing)", f"{r.risk_score:.0%}", help=f"model v{r.model_version}, band {r.risk_band}")
         st.write(f"**Lease ends in** {int(r.days_to_lease_end)} days · **£{r.monthly_cost_gbp:.0f}/month**")
         st.write(f"**Why:** {r.top_reasons}")
-        st.write(f"**Next best action:** {NBA_LABEL.get(r.next_best_action, r.next_best_action)}")
+        st.write(f"**Next best action:** {r.next_best_action.replace('_', ' ').capitalize()}")
         st.markdown("**What-if (live Model Serving call)**")
         wi_smart = st.checkbox("Move to smart EV tariff bundle", value=bool(r.on_smart_ev_tariff))
         wi_public = st.slider("Public charging share", 0.0, 1.0, float(r.public_share_90d), 0.05)
@@ -142,14 +109,14 @@ with tab_c:
                                 [str(uuid.uuid4()), lease_id, decision, msg, float(r.risk_score), wi_val, r.next_best_action, agent])
                 st.success(f"Decision '{decision}' saved to Lakebase (app.offer_decisions)")
 
-# ------------------------------------------------------------------ 3. decisions
+# --- 3. decisions
 with tab_d:
     st.dataframe(q("SELECT decided_at, lease_id, decision, next_best_action, round(risk_score::numeric,3) AS risk, "
                    "round(what_if_score::numeric,3) AS what_if, agent FROM app.offer_decisions ORDER BY decided_at DESC LIMIT 100"),
                  use_container_width=True, hide_index=True)
     st.caption("OLTP write-back in Lakebase. Decisions feed campaign measurement (offer → renewal).")
 
-# ------------------------------------------------------------------ 4. Genie
+# --- 4. Genie
 with tab_g:
     st.write("Ask the **Voltwave Renewals** Genie Agent about the governed gold tables.")
     examples = ["Which regions have the most high-risk leases ending in the next 90 days?",

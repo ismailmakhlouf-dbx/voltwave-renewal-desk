@@ -1,0 +1,69 @@
+### Initial landing (job voltwave_01_generate_raw_data, batch=initial)
+Run URL: https://fevm-fevm-im-1.cloud.databricks.com/jobs/261121910696401/runs/464075500851908?o=7474655702777363
+
+2026-11-27 15:47:22 "[dev ismail_makhlouf] voltwave_01_generate_raw_data" RUNNING
+2026-11-27 15:48:43 "[dev ismail_makhlouf] voltwave_01_generate_raw_data" TERMINATED SUCCESS
+Generating Voltwave synthetic data as of 2026-11-27 into /Volumes/fevm_im_1_catalog/voltwave_landing/raw (batch=initial)
+=== RAW LANDING SUMMARY (rows written) ===
+crm/customers (incl. dups/bad/null)         126,259
+energy/accounts                              65,280
+leasing/leases                              174,144
+telemetry/charging                        3,220,355
+engagement/events                         1,786,989
+support/chats                                31,438
+=== GROUND TRUTH (historical leases) ===
++---------------+-----+
+|renewal_outcome|count|
++---------------+-----+
+|        churned|16126|
+|        renewed|38018|
++---------------+-----+
+
++--------------------+----------+-----+
+|             persona|churn_rate|    n|
++--------------------+----------+-----+
+|     commuter_lessee|     0.264|16307|
+|   eco_early_adopter|     0.107| 8158|
+|       family_lessee|     0.222|10739|
+|     price_sensitive|     0.613|10850|
+|salary_sacrifice_...|     0.236| 8090|
++--------------------+----------+-----+
+
+### Web leads for identity resolution (batch=leads)
+Run URL: https://fevm-fevm-im-1.cloud.databricks.com/jobs/261121910696401/runs/872810659382454?o=7474655702777363
+
+2026-11-27 16:23:36 "[dev ismail_makhlouf] voltwave_01_generate_raw_data" RUNNING
+2026-11-27 16:24:08 "[dev ismail_makhlouf] voltwave_01_generate_raw_data" TERMINATED SUCCESS
+Generating Voltwave synthetic data as of 2026-11-27 into /Volumes/fevm_im_1_catalog/voltwave_landing/raw (batch=leads)
+web leads written: 77,717 (matchable to a customer: 62,717; new prospects: 15,000)
+
+printf "\n### Refactor check 2026-11-28: generator split into 4 modules, run into a scratch root (deleted afterwards). Counts identical to the original run above.\n"
+
+grep -v "^$" /tmp/vw/gen_check.log
+
+sed -n '1,8p'
+
+printf "churn split: "
+
+grep -E "churned|renewed" /tmp/vw/gen_check.log
+
+tr -s ' |' ' '
+
+tr '\n' ';'
+
+printf "\n"
+
+grep -v "^$" /tmp/vw/gen_check_leads.log
+
+### Refactor check 2026-11-28: generator split into 4 modules, run into a scratch root (deleted afterwards). Counts identical to the original run above.
+Generating Voltwave synthetic data as of 2026-11-28 into /Volumes/fevm_im_1_catalog/voltwave_landing/raw/_refactor_check (batch=initial)
+=== RAW LANDING SUMMARY (rows written) ===
+crm/customers (incl. dups/bad/null)         126,259
+energy/accounts                              65,280
+leasing/leases                              174,144
+telemetry/charging                        3,220,355
+engagement/events                         1,786,989
+support/chats                                31,438
+churn split:  churned 16126 ; renewed 38018 ;
+Generating Voltwave synthetic data as of 2026-11-28 into /Volumes/fevm_im_1_catalog/voltwave_landing/raw/_refactor_check (batch=leads)
+web leads written: 77,717 (matchable to a customer: 62,717; new prospects: 15,000)

@@ -1,0 +1,99 @@
+# Voltwave Renewal Desk - all bundle resources (synthetic data)
+resources:
+  pipelines:
+    voltwave_lakeflow:
+      name: voltwave_02_lakeflow_ingest_bronze_silver_gold
+      catalog: ${var.catalog}
+      schema: voltwave_bronze
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      root_path: ../src/pipeline
+      libraries:
+        - glob:
+            include: ../src/pipeline/transformations/**
+
+  jobs:
+    voltwave_generate_raw:
+      name: voltwave_01_generate_raw_data
+      description: Lands synthetic raw extracts from 6 source systems into the UC volume (initial or incremental batch).
+      parameters:
+        - name: batch
+          default: initial
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: generate_raw
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/00_generate/generate_raw_data.py
+            parameters: ["--catalog", "${var.catalog}", "--batch", "{{job.parameters.batch}}"]
+
+    voltwave_ml:
+      name: voltwave_03_ml_train_serve_score_genai
+      description: Train + register the renewal-risk model (MLflow/UC), deploy Model Serving, batch score active leases, Gen AI retention offers.
+      environments:
+        - environment_key: ml
+          spec:
+            environment_version: "4"
+            dependencies:
+              - mlflow[databricks]>=3.1
+              - scikit-learn>=1.4
+              - databricks-sdk>=0.50
+      tasks:
+        - task_key: train_register
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ml/train_register.py
+            parameters: ["--catalog", "${var.catalog}"]
+        - task_key: serve_endpoint
+          depends_on: [{task_key: train_register}]
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ml/serve_endpoint.py
+            parameters: ["--catalog", "${var.catalog}"]
+        - task_key: score_and_genai_offers
+          depends_on: [{task_key: train_register}]
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ml/score_and_offers.py
+            parameters: ["--catalog", "${var.catalog}", "--llm_endpoint", "${var.llm_endpoint}", "--genai_top_n", "500"]
+
+    voltwave_end_to_end:
+      name: voltwave_00_end_to_end_daily
+      description: >
+        Daily orchestration: land new telemetry -> Lakeflow pipeline (incremental) -> retrain/score/Gen AI
+        -> refresh the Lakebase serving table used by the Renewal Desk app. Schedule is paused in dev.
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: Europe/London
+        pause_status: PAUSED
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - databricks-sdk>=0.81.0
+      tasks:
+        - task_key: land_new_telemetry
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/00_generate/generate_raw_data.py
+            parameters: ["--catalog", "${var.catalog}", "--batch", "incremental"]
+        - task_key: lakeflow_pipeline
+          depends_on: [{task_key: land_new_telemetry}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.voltwave_lakeflow.id}
+        - task_key: ml_score_genai
+          depends_on: [{task_key: lakeflow_pipeline}]
+          run_job_task:
+            job_id: ${resources.jobs.voltwave_ml.id}
+        - task_key: refresh_lakebase
+          depends_on: [{task_key: ml_score_genai}]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/lakebase/refresh_synced_table.py
+            parameters: ["--synced_table", "${var.catalog}.voltwave_serving.renewal_desk"]
